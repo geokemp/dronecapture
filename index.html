@@ -690,6 +690,10 @@ const state = {
 /* ── Age filter steps ──────────────────────────────────────────────────── */
 const AGE_STEPS = [1, 5, 15, 30, 60];
 
+/* ── Timing constants ──────────────────────────────────────────────────── */
+const NODE_HEARTBEAT_TIMEOUT_MS = 60000;  // mark node offline after 60s with no heartbeat
+const SOCKET_RECONNECT_DELAY_MS = 2000;   // Socket.IO reconnection delay in ms
+
 /* ── Basemap tile layers ────────────────────────────────────────────────── */
 const BASEMAPS = {
   dark: L.tileLayer(
@@ -750,7 +754,7 @@ function statusClass(status) {
 }
 
 /* ── Signal rings ───────────────────────────────────────────────────────── */
-const RING_RADII = { CLOSE: 200, MEDIUM: 800, FAR: 2500 }; // metres approx
+const RING_RADII = { CLOSE: 200, MEDIUM: 800, FAR: 2500 }; // meters approx
 
 function makeRings(lat, lng, sig) {
   const col = signalColor(sig);
@@ -1133,7 +1137,7 @@ function markNodeOnline(nodeName) {
   document.getElementById('node-hb').textContent = 'Last: ' + ts(state.lastHeartbeat.toISOString());
 
   clearTimeout(heartbeatTimer);
-  heartbeatTimer = setTimeout(markNodeOffline, 60000);
+  heartbeatTimer = setTimeout(markNodeOffline, NODE_HEARTBEAT_TIMEOUT_MS);
 }
 
 function markNodeOffline() {
@@ -1216,7 +1220,7 @@ document.getElementById('detail-close').addEventListener('click', () => {
 let socket = null;
 function initSocket() {
   try {
-    socket = io({ transports: ['websocket'], reconnectionDelay: 2000 });
+    socket = io({ transports: ['websocket'], reconnectionDelay: SOCKET_RECONNECT_DELAY_MS });
 
     socket.on('detection', (data) => {
       processDetection(data, true);
